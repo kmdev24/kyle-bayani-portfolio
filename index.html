@@ -82,6 +82,7 @@
 
   /* About */
   .about { display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; }
+  .photo { display: block; width: 160px; height: 160px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; margin-bottom: 24px; box-shadow: 0 0 0 4px var(--white), 0 0 0 5px var(--line); background: var(--line); }
   .about .intro p { margin: 0 0 16px; color: var(--ink-2); max-width: 50ch; }
   .about .intro p:first-child { font-size: 22px; line-height: 1.4; color: var(--ink); font-weight: 500; }
   .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
@@ -126,8 +127,8 @@
   <div class="hero">
     <div>
       <h1>Kyle Angel<br>Bayani</h1>
-      <p class="role">I build <span>AI automations</span> that take busywork off small teams.</p>
-      <p class="lede">BSIT graduate and AI data annotator from the Philippines. I know hardware and software inside out, and I turn repetitive office work into workflows that run on their own. Below are six I built and recorded end to end.</p>
+      <p class="role">I build <span>AI automations</span> that take busywork off your team, whatever its size.</p>
+      <p class="lede">BSIT graduate and AI data annotator from the Philippines. I know hardware and software inside out, and I turn repetitive work into workflows that run on their own, for small businesses and large teams alike. Below are six I built and recorded end to end.</p>
       <div class="ctas">
         <a class="btn primary" href="#work">Watch the six demos</a>
         <a class="btn ghost" href="#contact">Hire me</a>
@@ -148,7 +149,7 @@
   <section id="work" class="block">
     <div class="head">
       <h2>Six automations,<br>recorded end to end</h2>
-      <p>Each demo runs on real AI, a real cloud database and real alerts. I built them for my practice brand, Kairu Automation, using fictional sample businesses.</p>
+      <p>Each demo runs on real AI, a real cloud database and real alerts. I built them for my practice brand, Kairu Automation, using fictional sample businesses. Your problem isn't on this list? I build custom automations around whatever process is slowing your team down.</p>
     </div>
 
     <article class="project">
@@ -251,6 +252,7 @@
   <section id="about" class="block">
     <div class="about">
       <div class="intro">
+        <img class="photo" src="photo.jpg" alt="Kyle Angel Bayani in his graduation photo" width="160" height="160" onerror="this.remove()">
         <h2 style="margin-bottom:28px">About me</h2>
         <p>I'm Kyle, a BSIT graduate from the Philippines who likes making computers do the boring parts of work.</p>
         <p>My IT background covers both sides: setting up and troubleshooting hardware, and installing, configuring and supporting software. As an AI data annotator, I've labeled and reviewed data for AI training, following detailed guidelines where accuracy matters.</p>
@@ -281,7 +283,7 @@
     <div class="contact">
       <div>
         <h2>Have busywork you want gone?</h2>
-        <p>I'm open to remote roles and freelance projects in AI automation, AI data annotation and IT support. Tell me what takes your team the most time.</p>
+        <p>Whatever the problem, from a messy inbox to hours of data entry, tell me about it and I'll build an automation around it. I'm open to remote roles and freelance projects in AI automation, AI data annotation and IT support.</p>
       </div>
       <div class="links">
         <a class="btn primary" href="#work">Watch the demos again</a>
