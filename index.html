@@ -28,6 +28,7 @@
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  main { overflow-x: clip; } /* side-slide reveals must not cause sideways scroll */
 
   /* Header */
   header { position: sticky; top: 0; z-index: 10; background: rgba(27, 31, 36, .82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
@@ -83,6 +84,8 @@
   .project .result { margin: 20px 0 0; padding: 12px 16px; background: var(--bg-2); border-left: 3px solid var(--cyan); border-radius: 0 8px 8px 0; font-weight: 600; color: var(--text); }
   .stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; padding: 0 !important; list-style: none; }
   .stack li { margin: 0; font-size: 13px; font-weight: 600; color: var(--cyan); background: rgba(19, 187, 255, .08); border: 1px solid rgba(19, 187, 255, .3); border-radius: 999px; padding: 3px 10px; }
+  .project.solo { grid-template-columns: 1fr; }
+  .project.solo > div { max-width: 62ch; }
   @media (max-width: 900px) { .project { grid-template-columns: 1fr; gap: 24px; } }
 
   /* About */
@@ -118,7 +121,9 @@
   .hero .copy > :nth-child(4) { animation-delay: .3s; }
   .hero .copy > :nth-child(5) { animation-delay: .4s; }
   .hero .copy > :nth-child(6) { animation-delay: .5s; }
-  .js [data-reveal] { opacity: 0; transform: translateY(36px); transition: opacity .9s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1); }
+  .js [data-reveal] { opacity: 0; transform: translateY(70px); transition: opacity 1.2s cubic-bezier(.2, .7, .2, 1), transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+  .js [data-reveal="left"] { transform: translateX(-90px); }
+  .js [data-reveal="right"] { transform: translateX(90px); }
   .js [data-reveal].in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -170,9 +175,8 @@
       <p>Each demo runs on real AI, a real cloud database and real alerts. I built them for my practice brand, Kairu Automation, using fictional sample businesses. Your problem isn't on this list? I build custom automations around whatever process is slowing your team down.</p>
     </div>
 
-    <article class="project" data-reveal>
-      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-1.mp4#t=1" aria-label="Demo video: Project 1"></video></div>
-      <div>
+    <article class="project solo">
+      <div data-reveal>
         <p class="num">Project 1</p>
         <h3>AI lead qualification and routing</h3>
         <p class="problem">Someone has to read every website message to find the few people ready to buy.</p>
@@ -186,9 +190,9 @@
       </div>
     </article>
 
-    <article class="project" data-reveal>
-      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-2.mp4#t=1" aria-label="Demo video: Project 2"></video></div>
-      <div>
+    <article class="project">
+      <div class="screen" data-reveal="left"><video controls preload="metadata" playsinline src="videos/project-2.mp4#t=1" aria-label="Demo video: Project 2"></video></div>
+      <div data-reveal="right" style="transition-delay:.15s">
         <p class="num">Project 2</p>
         <h3>Client onboarding from a contract PDF</h3>
         <p class="problem">New contracts get retyped by hand into the CRM and a project page.</p>
@@ -202,9 +206,9 @@
       </div>
     </article>
 
-    <article class="project" data-reveal>
-      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-3.mp4#t=1" aria-label="Demo video: Project 3"></video></div>
-      <div>
+    <article class="project">
+      <div class="screen" data-reveal="right"><video controls preload="metadata" playsinline src="videos/project-3.mp4#t=1" aria-label="Demo video: Project 3"></video></div>
+      <div data-reveal="left" style="transition-delay:.15s">
         <p class="num">Project 3</p>
         <h3>Staff handbook chatbot (RAG)</h3>
         <p class="problem">HR answers the same policy questions every single week.</p>
@@ -218,9 +222,9 @@
       </div>
     </article>
 
-    <article class="project" data-reveal>
-      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-4.mp4#t=1" aria-label="Demo video: Project 4"></video></div>
-      <div>
+    <article class="project">
+      <div class="screen" data-reveal="left"><video controls preload="metadata" playsinline src="videos/project-4.mp4#t=1" aria-label="Demo video: Project 4"></video></div>
+      <div data-reveal="right" style="transition-delay:.15s">
         <p class="num">Project 4</p>
         <h3>Support inbox triage with human approval</h3>
         <p class="problem">Dozens of customer messages a day, each one read and answered by hand.</p>
@@ -234,9 +238,9 @@
       </div>
     </article>
 
-    <article class="project" data-reveal>
-      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-5.mp4#t=1" aria-label="Demo video: Project 5"></video></div>
-      <div>
+    <article class="project">
+      <div class="screen" data-reveal="right"><video controls preload="metadata" playsinline src="videos/project-5.mp4#t=1" aria-label="Demo video: Project 5"></video></div>
+      <div data-reveal="left" style="transition-delay:.15s">
         <p class="num">Project 5</p>
         <h3>AI data analyst and weekly report</h3>
         <p class="problem">Managers wait on someone with SQL skills for every business question.</p>
@@ -250,9 +254,9 @@
       </div>
     </article>
 
-    <article class="project" data-reveal>
-      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-6.mp4#t=1" aria-label="Demo video: Project 6"></video></div>
-      <div>
+    <article class="project">
+      <div class="screen" data-reveal="left"><video controls preload="metadata" playsinline src="videos/project-6.mp4#t=1" aria-label="Demo video: Project 6"></video></div>
+      <div data-reveal="right" style="transition-delay:.15s">
         <p class="num">Project 6</p>
         <h3>Invoice and receipt processor</h3>
         <p class="problem">Every receipt gets typed into a spreadsheet by hand.</p>
