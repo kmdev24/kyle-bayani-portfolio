@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kyle Angel Bayani | AI Automation Builder and AI Data Annotator</title>
+<meta name="description" content="BSIT graduate from the Philippines. I build AI automations with n8n, Gemini and TiDB, and work as an AI data annotator. Watch six working demos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3f6f5;
+    --white: #ffffff;
+    --line: #d3dcda;
+    --muted: #5f7371;
+    --ink-2: #344543;
+    --ink: #14262b;
+    --signal: #0f7b6c;
+    --signal-dark: #0c6358;
+    --signal-tint: #e7f4f1;
+    --marker: #e3b23c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 10; background: rgba(243, 246, 245, .88); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+  .mark { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; letter-spacing: -.01em; }
+  .mark svg { width: 28px; height: 28px; flex: none; }
+  nav { display: flex; align-items: center; gap: 28px; font-size: 15px; }
+  nav a { text-decoration: none; color: var(--ink-2); }
+  nav a:hover { color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 16px; }
+  .btn.primary { background: var(--signal); color: #fff; }
+  .btn.primary:hover { background: var(--signal-dark); }
+  .btn.ghost { box-shadow: inset 0 0 0 1px #b4c2c0; color: var(--ink-2); }
+  .btn.ghost:hover { background: var(--white); }
+  .btn.dark { background: var(--ink); color: #fff; padding: 9px 16px; font-size: 15px; }
+  @media (max-width: 760px) { nav .hide-sm { display: none; } }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; padding: 72px 0 80px; }
+  .hero h1 { font-size: clamp(48px, 7vw, 88px); line-height: .92; letter-spacing: -.045em; font-weight: 800; margin: 0; }
+  .hero .role { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.3; font-weight: 600; letter-spacing: -.01em; margin: 22px 0 0; max-width: 30ch; }
+  .hero .role span { box-shadow: inset 0 -.38em 0 rgba(227, 178, 60, .45); }
+  .hero p.lede { color: var(--ink-2); margin: 18px 0 0; max-width: 46ch; }
+  .hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .facts { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 15px; color: var(--muted); }
+  .facts li::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--signal); margin-right: 8px; vertical-align: 2px; }
+  .featured { margin: 0; }
+  .featured figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 36px; padding: 48px 0 56px; } }
+
+  /* Video frame: one treatment for every demo. */
+  .screen { position: relative; border-radius: 14px; overflow: hidden; background: var(--ink); box-shadow: 0 0 0 1px rgba(20, 38, 43, .12), 0 24px 48px -28px rgba(20, 38, 43, .55); }
+  .screen video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--ink); }
+
+  /* Work */
+  section { scroll-margin-top: 68px; }
+  section.block { border-top: 1px solid var(--line); padding: 80px 0; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 40px; margin-bottom: 48px; }
+  h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1; letter-spacing: -.035em; font-weight: 800; margin: 0; }
+  .head p { margin: 0; max-width: 52ch; color: var(--ink-2); }
+  .project { display: grid; grid-template-columns: 1.25fr 1fr; gap: 44px; align-items: start; padding: 44px 0; border-top: 1px solid var(--line); }
+  .project:first-of-type { border-top: 0; padding-top: 0; }
+  .project .num { font-size: 15px; font-weight: 700; color: var(--signal-dark); margin: 0; }
+  .project h3 { font-size: 30px; line-height: 1.08; letter-spacing: -.025em; margin: 6px 0 0; font-weight: 800; }
+  .project .problem { margin: 14px 0 0; color: var(--ink-2); }
+  .project ul { margin: 16px 0 0; padding-left: 20px; }
+  .project li { margin: 6px 0; }
+  .project .result { margin: 20px 0 0; padding: 12px 16px; background: var(--white); border-left: 4px solid var(--marker); border-radius: 0 8px 8px 0; font-weight: 500; }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .stack li { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  @media (max-width: 900px) { .project { grid-template-columns: 1fr; gap: 24px; } }
+
+  /* About */
+  .about { display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; }
+  .about .intro p { margin: 0 0 16px; color: var(--ink-2); max-width: 50ch; }
+  .about .intro p:first-child { font-size: 22px; line-height: 1.4; color: var(--ink); font-weight: 500; }
+  .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .skills div { background: var(--white); padding: 22px; }
+  .skills h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.01em; }
+  .skills ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 15px; }
+  .skills li { margin: 4px 0; }
+  @media (max-width: 900px) { .about { grid-template-columns: 1fr; gap: 36px; } }
+  @media (max-width: 560px) { .skills { grid-template-columns: 1fr; } }
+
+  /* Contact */
+  .contact { background: var(--ink); color: #fff; border-radius: 20px; padding: 56px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center; }
+  .contact h2 { color: #fff; }
+  .contact p { color: #b4c2c0; margin: 16px 0 0; max-width: 46ch; }
+  .contact .links { display: flex; flex-direction: column; gap: 12px; }
+  .contact .btn.primary { background: var(--marker); color: var(--ink); }
+  .contact .btn.primary:hover { background: #f0c45a; }
+  .contact .btn.ghost { box-shadow: inset 0 0 0 1px #475a58; color: #fff; }
+  .contact .btn.ghost:hover { background: #22312f; }
+  @media (max-width: 760px) { .contact { grid-template-columns: 1fr; padding: 36px 24px; } }
+
+  footer { padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Kyle Angel Bayani, back to top">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#14262b"/><path d="M5 14h7c3 0 4-6 8-6h3M12 14h11M12 14c3 0 4 6 8 6h3" fill="none" stroke="#f3f6f5" stroke-width="2.2" stroke-linecap="round"/><circle cx="23" cy="8" r="2.2" fill="#e3b23c"/></svg>
+      Kyle Angel Bayani
+    </a>
+    <nav aria-label="Main">
+      <a class="hide-sm" href="#work">Work</a>
+      <a class="hide-sm" href="#about">About</a>
+      <a class="btn dark" href="#contact">Hire me</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Kyle Angel<br>Bayani</h1>
+      <p class="role">I build <span>AI automations</span> that take busywork off small teams.</p>
+      <p class="lede">BSIT graduate and AI data annotator from the Philippines. I know hardware and software inside out, and I turn repetitive office work into workflows that run on their own. Below are six I built and recorded end to end.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#work">Watch the six demos</a>
+        <a class="btn ghost" href="#contact">Hire me</a>
+      </div>
+      <ul class="facts">
+        <li>BSIT graduate</li>
+        <li>AI data annotator</li>
+        <li>Philippines, GMT+8</li>
+        <li>Open to remote work</li>
+      </ul>
+    </div>
+    <figure class="featured">
+      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-1.mp4#t=1" aria-label="Demo video: AI lead qualification and routing"></video></div>
+      <figcaption>Start here: AI lead qualification, under two minutes.</figcaption>
+    </figure>
+  </div>
+
+  <section id="work" class="block">
+    <div class="head">
+      <h2>Six automations,<br>recorded end to end</h2>
+      <p>Each demo runs on real AI, a real cloud database and real alerts. I built them for my practice brand, Kairu Automation, using fictional sample businesses.</p>
+    </div>
+
+    <article class="project">
+      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-1.mp4#t=1" aria-label="Demo video: Project 1"></video></div>
+      <div>
+        <p class="num">Project 1</p>
+        <h3>AI lead qualification and routing</h3>
+        <p class="problem">Someone has to read every website message to find the few people ready to buy.</p>
+        <ul>
+          <li>Reads each new lead in about three seconds and labels it Sales-ready, Needs nurturing or Spam.</li>
+          <li>Saves hot leads with budget and timeline, and alerts the sales team on Discord.</li>
+          <li>A backup AI model takes over automatically if the main one fails.</li>
+        </ul>
+        <p class="result">Sales time goes only to ready buyers, 24/7, and no good lead gets lost.</p>
+        <ul class="stack"><li>n8n</li><li>Gemini</li><li>Groq</li><li>TiDB Cloud</li><li>Next.js</li><li>Discord</li></ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-2.mp4#t=1" aria-label="Demo video: Project 2"></video></div>
+      <div>
+        <p class="num">Project 2</p>
+        <h3>Client onboarding from a contract PDF</h3>
+        <p class="problem">New contracts get retyped by hand into the CRM and a project page.</p>
+        <ul>
+          <li>Extracts the client, contract value, dates, payment terms and billing address from the PDF.</li>
+          <li>Checks that dates are real dates, and says "Not stated" instead of guessing.</li>
+          <li>Creates a filled-in Notion onboarding page and saves the record to the database.</li>
+        </ul>
+        <p class="result">No retyping, fewer billing mistakes, and every client starts on time.</p>
+        <ul class="stack"><li>n8n</li><li>Gemini</li><li>Notion API</li><li>TiDB Cloud</li><li>Next.js</li></ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-3.mp4#t=1" aria-label="Demo video: Project 3"></video></div>
+      <div>
+        <p class="num">Project 3</p>
+        <h3>Staff handbook chatbot (RAG)</h3>
+        <p class="problem">HR answers the same policy questions every single week.</p>
+        <ul>
+          <li>Answers staff from the company handbook and shows which section each answer came from.</li>
+          <li>Uses vector search in TiDB to find the right policy, even with different wording.</li>
+          <li>Says so when the handbook doesn't cover something, and logs it so HR knows what to add.</li>
+        </ul>
+        <p class="result">Instant answers staff can trust, and a handbook that keeps improving.</p>
+        <ul class="stack"><li>n8n</li><li>TiDB vector search</li><li>Gemini</li><li>Groq</li><li>Next.js</li></ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-4.mp4#t=1" aria-label="Demo video: Project 4"></video></div>
+      <div>
+        <p class="num">Project 4</p>
+        <h3>Support inbox triage with human approval</h3>
+        <p class="problem">Dozens of customer messages a day, each one read and answered by hand.</p>
+        <ul>
+          <li>Sorts every message by category, urgency and sentiment, and alerts the team to urgent ones.</li>
+          <li>Drafts a reply from the business's own FAQ.</li>
+          <li>Staff edit and approve on a dashboard; nothing is sent without a person.</li>
+        </ul>
+        <p class="result">Urgent cases first, faster replies, and a human always checks.</p>
+        <ul class="stack"><li>n8n</li><li>Gemini</li><li>TiDB vector search</li><li>Next.js</li><li>Discord</li></ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-5.mp4#t=1" aria-label="Demo video: Project 5"></video></div>
+      <div>
+        <p class="num">Project 5</p>
+        <h3>AI data analyst and weekly report</h3>
+        <p class="problem">Managers wait on someone with SQL skills for every business question.</p>
+        <ul>
+          <li>Turns a plain-English question into a database query, with an answer and a chart.</li>
+          <li>A safety check and a read-only database account mean nothing can be changed or deleted.</li>
+          <li>Sends a weekly summary with action items to the team every Monday.</li>
+        </ul>
+        <p class="result">Answers in seconds, no SQL needed, and the data stays safe.</p>
+        <ul class="stack"><li>n8n</li><li>Gemini</li><li>SQL</li><li>TiDB Cloud</li><li>Discord</li></ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="screen"><video controls preload="metadata" playsinline src="videos/project-6.mp4#t=1" aria-label="Demo video: Project 6"></video></div>
+      <div>
+        <p class="num">Project 6</p>
+        <h3>Invoice and receipt processor</h3>
+        <p class="problem">Every receipt gets typed into a spreadsheet by hand.</p>
+        <ul>
+          <li>Reads a phone photo or a PDF: vendor, date, VAT, total and line items.</li>
+          <li>Files each expense under a category, in any currency.</li>
+          <li>Flags a receipt uploaded twice, so it's never reimbursed twice.</li>
+        </ul>
+        <p class="result">No more typing receipts, and month-end totals are always ready.</p>
+        <ul class="stack"><li>n8n</li><li>Gemini vision</li><li>TiDB Cloud</li><li>Next.js</li></ul>
+      </div>
+    </article>
+  </section>
+
+  <section id="about" class="block">
+    <div class="about">
+      <div class="intro">
+        <h2 style="margin-bottom:28px">About me</h2>
+        <p>I'm Kyle, a BSIT graduate from the Philippines who likes making computers do the boring parts of work.</p>
+        <p>My IT background covers both sides: setting up and troubleshooting hardware, and installing, configuring and supporting software. As an AI data annotator, I've labeled and reviewed data for AI training, following detailed guidelines where accuracy matters.</p>
+        <p>Now I combine both: I build AI automations that connect the tools a business already uses, and I test them until they hold up with real, messy input.</p>
+      </div>
+      <div class="skills">
+        <div>
+          <h3>AI automation</h3>
+          <ul><li>n8n workflows and webhooks</li><li>Gemini and Groq models, with fallback</li><li>RAG chatbots and vector search</li><li>Document and receipt extraction</li></ul>
+        </div>
+        <div>
+          <h3>AI data annotation</h3>
+          <ul><li>Labeling data for AI training</li><li>Following detailed guidelines</li><li>Quality review and consistency</li><li>Careful, accurate work</li></ul>
+        </div>
+        <div>
+          <h3>Web and data</h3>
+          <ul><li>Next.js and React</li><li>SQL, MySQL and TiDB Cloud</li><li>Notion API and Discord webhooks</li><li>Dashboards with login</li></ul>
+        </div>
+        <div>
+          <h3>IT foundations (BSIT)</h3>
+          <ul><li>Hardware setup and troubleshooting</li><li>Software installation and support</li><li>Windows, networking basics</li><li>Docker and Git</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="block" style="border-top:0;padding-top:0">
+    <div class="contact">
+      <div>
+        <h2>Have busywork you want gone?</h2>
+        <p>I'm open to remote roles and freelance projects in AI automation, AI data annotation and IT support. Tell me what takes your team the most time.</p>
+      </div>
+      <div class="links">
+        <a class="btn primary" href="#work">Watch the demos again</a>
+        <a class="btn ghost" href="https://github.com/kmdev24" target="_blank" rel="noopener">GitHub profile</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">© 2026 Kyle Angel Bayani. Demo videos use fictional sample businesses.</footer>
+
+<script>
+  // Only one demo plays at a time.
+  document.addEventListener('play', (e) => {
+    document.querySelectorAll('video').forEach((v) => { if (v !== e.target) v.pause(); });
+  }, true);
+</script>
+</body>
+</html>
