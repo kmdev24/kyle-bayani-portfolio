@@ -220,6 +220,17 @@
   .ticker.big span { font-size: clamp(40px, 7vw, 92px); font-weight: 800; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(195, 202, 213, .45); padding: 0 30px; }
   .ticker.big span::after { -webkit-text-stroke: 0; }
   section.block { border-top: 0; }
+
+  /* Projects fly-through (desktop): the stage pins while cards travel in from the distance,
+     hold at the front so the video can be watched, then fly past the camera. */
+  .fly-on .fly { height: 620vh; }
+  .fly-on .fly-stage { position: sticky; top: 0; height: 100svh; perspective: 1400px; overflow: hidden; }
+  .fly-on .fly-stage .project { position: absolute; left: 50%; top: 53%; width: min(1100px, 92vw); margin: 0; translate: -50% -50%; will-change: transform, opacity; transform-origin: 50% 50%; }
+  .fly-on .fly-stage .project { background: radial-gradient(500px circle at var(--x, -999px) var(--y, -999px), rgba(19, 187, 255, .12), transparent 60%), #0f1626; } /* solid, so the card behind never shows through */
+  .fly-on #work .head { margin-bottom: 0; }
+  .fly-count { display: none; }
+  .fly-on .fly-count { display: block; position: absolute; right: max(24px, calc(50vw - 590px)); bottom: 22px; margin: 0; z-index: 300; font-size: 14px; letter-spacing: .15em; color: var(--muted); }
+  .fly-count b { color: var(--cyan); font-size: 20px; }
   @media (prefers-reduced-motion: reduce) {
     .intro { height: auto; }
     .ink .w { color: inherit; }
@@ -299,6 +310,9 @@
       <p>Each demo runs on real AI, a real cloud database and real alerts. I built them for my practice brand, Kairu Automation, using fictional sample businesses. Your problem isn't on this list? I build custom automations around whatever process is slowing your team down.</p>
     </div>
 
+    <div class="fly">
+    <div class="fly-stage">
+    <p class="fly-count" aria-hidden="true"><b>01</b> / 06</p>
     <article class="project">
       <div class="screen" data-reveal="left"><video controls preload="metadata" playsinline src="videos/project-1.mp4#t=1" aria-label="Demo video: Project 1"></video></div>
       <div data-reveal="right" style="transition-delay:.15s">
@@ -394,6 +408,8 @@
         <ul class="stack"><li>n8n</li><li>Gemini vision</li><li>TiDB Cloud</li><li>Next.js</li></ul>
       </div>
     </article>
+    </div>
+    </div>
   </section>
 
   <div class="ticker big" aria-hidden="true"><div class="track"><span>Let the workflow do the busywork</span><span>Built once, runs every day</span><span>Let the workflow do the busywork</span><span>Built once, runs every day</span><span>Let the workflow do the busywork</span><span>Built once, runs every day</span><span>Let the workflow do the busywork</span><span>Built once, runs every day</span></div></div>
@@ -560,6 +576,40 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     }
   };
   addEventListener("scroll", scene, { passive: true }); addEventListener("resize", scene); scene();
+
+// Projects fly-through: only on roomy screens, where a whole card fits in view.
+  const fly = document.querySelector(".fly"), cards = [...fly.querySelectorAll(".project")], count = fly.querySelector(".fly-count b");
+  const flyOK = () => !calm && innerWidth > 900 && innerHeight > 640;
+  const flyScene = () => {
+    const on = flyOK();
+    document.documentElement.classList.toggle("fly-on", on);
+    if (!on) { cards.forEach((c) => { c.style.transform = c.style.opacity = c.style.zIndex = c.style.pointerEvents = ""; }); return; }
+    const box = fly.getBoundingClientRect(), n = cards.length;
+    const t = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight))) * (n - 1);
+    // Hold each card at the front for ~35% of its scroll segment.
+    const f = Math.min(Math.floor(t), n - 2), q = Math.min(1, Math.max(0, (t - f - .35) / .65));
+    const te = t >= n - 1 ? n - 1 : f + q * q * (3 - 2 * q);
+    cards.forEach((c, i) => {
+      const d = i - te; // 0 = at the front, >0 = still coming, <0 = already passed
+      if (d >= 0) {
+        c.style.transform = "translate3d(" + d * 26 + "vw," + d * -4 + "vh," + d * -700 + "px) rotateY(" + Math.min(d, 1) * -18 + "deg)";
+        c.style.opacity = Math.max(0, Math.min(1, 3.2 - d));
+        c.style.zIndex = 100 - Math.round(d * 10);
+      } else {
+        c.style.transform = "translate3d(" + d * 60 + "vw," + d * -6 + "vh," + d * -500 + "px) rotateY(" + Math.max(d, -1) * -25 + "deg)";
+        c.style.opacity = Math.max(0, 1 + d * 1.8);
+        c.style.zIndex = 200;
+      }
+      const front = Math.abs(d) < .3;
+      c.style.pointerEvents = front ? "" : "none";
+      const v = c.querySelector("video");
+      if (!front && v && !v.paused) v.pause();
+    });
+    count.textContent = String(Math.round(te) + 1).padStart(2, "0");
+  };
+  // In fly mode the cards are always revealed; their motion comes from the scene instead.
+  if (flyOK()) fly.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("in"));
+  addEventListener("scroll", flyScene, { passive: true }); addEventListener("resize", flyScene); flyScene();
 
   // Card spotlight follows the pointer.
   document.querySelectorAll(".project").forEach((card) => card.addEventListener("pointermove", (e) => {
