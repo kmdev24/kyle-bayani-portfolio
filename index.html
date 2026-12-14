@@ -204,7 +204,7 @@
   .magnet { transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .2s, background .2s, color .2s; }
 
   /* --- Space theme, inspired by brewedops.com --- */
-  #stars { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+  #stars { position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
   /* Intro scroll scene: tool icons swirl in around a gear that turns as you scroll */
   .intro-scene { height: 300vh; margin-top: -80px; }
   .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; text-align: center; }
@@ -233,7 +233,7 @@
   .gear-spin .gear-layer { filter: brightness(var(--b)); }
   .gear-spin, .side-gear, .orb { will-change: transform; } /* keep these on their own layer so turning them never repaints */
   @media (max-width: 760px) {
-    .name3d b.front { background: none; color: #eef6ff; -webkit-text-fill-color: #eef6ff; text-shadow: 1px 1px 0 #3f8fb8, 2px 2px 0 #357aa0, 3px 3px 0 #2c6688, 4px 4px 0 #235370, 5px 5px 0 #1b4159, 6px 6px 0 #143044, 8px 12px 22px rgba(0, 0, 0, .55); }
+    .name3d b.front { background: none; color: #eef6ff; -webkit-text-fill-color: #eef6ff; text-shadow: 1px 1px 0 #3f8fb8, 2px 2px 0 #357aa0, 3px 3px 0 #2c6688, 4px 4px 0 #235370, 5px 5px 0 #1b4159, 6px 6px 0 #143044; }
     .name3d b.front span { -webkit-text-fill-color: var(--cyan); }
     .gear-wrap .gear, .gear-wrap .mark-in { filter: none; }
     .hero::before { animation: none; filter: blur(30px); }
@@ -720,7 +720,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Starfield: twinkling stars that drift slightly with scroll.
   const cv = document.getElementById("stars"), cx = cv.getContext("2d");
-  let stars = [], rocks = [], meteors = [], lastT = 0, nextMeteor = 1500;
+  let stars = [], rocks = [], meteors = [], lastT = 0, nextMeteor = 1500, SW = 0, SH = 0, scrolledAt = 0;
+  addEventListener("scroll", () => { scrolledAt = performance.now(); }, { passive: true });
   // Space debris: lumpy rocks with a lit side and a couple of craters, drifting and tumbling slowly.
   const makeRock = () => {
     const R = 7 + Math.random() ** 1.6 * 40, n = 9 + (Math.random() * 5 | 0);
@@ -736,32 +737,35 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     sx.strokeStyle = "rgba(124, 200, 228, .18)"; sx.lineWidth = 1; sx.stroke();
     sx.fillStyle = "rgba(10, 15, 28, .45)";
     for (const [qx, qy, qr] of craters) { sx.beginPath(); sx.arc(qx, qy, qr, 0, 6.28); sx.fill(); }
-    return { sprite: sp, S, x: Math.random() * innerWidth, y: Math.random() * innerHeight, R, a: Math.random() * 6.28, va: (Math.random() - .5) * .0005, vx: (Math.random() - .5) * .012, vy: (Math.random() - .5) * .008, s: .25 + R / 60 };
+    return { sprite: sp, S, x: Math.random() * SW, y: Math.random() * SH, R, a: Math.random() * 6.28, va: (Math.random() - .5) * .0005, vx: (Math.random() - .5) * .012, vy: (Math.random() - .5) * .008, s: .25 + R / 60 };
   };
   const drawRock = (k, y) => {
     cx.save(); cx.translate(k.x, y); cx.rotate(k.a); cx.drawImage(k.sprite, -k.S / 2, -k.S / 2); cx.restore();
   };
   const spawnMeteor = () => {
     const dir = Math.random() < .5 ? -1 : 1, ang = (20 + Math.random() * 18) * Math.PI / 180, sp = .9 + Math.random() * .6;
-    meteors.push({ x: innerWidth * (dir > 0 ? Math.random() * .6 : .4 + Math.random() * .6), y: Math.random() * innerHeight * .45, vx: Math.cos(ang) * sp * dir, vy: Math.sin(ang) * sp, life: 0, max: 700 + Math.random() * 500, len: 120 + Math.random() * 120 });
+    meteors.push({ x: SW * (dir > 0 ? Math.random() * .6 : .4 + Math.random() * .6), y: Math.random() * SH * .45, vx: Math.cos(ang) * sp * dir, vy: Math.sin(ang) * sp, life: 0, max: 700 + Math.random() * 500, len: 120 + Math.random() * 120 });
   };
   const sizeStars = () => {
-    const d = Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.5 : 2);
-    cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0);
-    stars = Array.from({ length: Math.round(innerWidth * innerHeight / 7000) }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 1.3 + .3, p: Math.random() * 6.28, s: Math.random() * .6 + .2 }));
-    rocks = Array.from({ length: innerWidth < 760 ? 5 : 11 }, makeRock);
+    const w = cv.clientWidth, ht = cv.clientHeight;
+    if (w === SW && ht === SH) return; // e.g. the address bar showing/hiding: nothing to rebuild
+    SW = w; SH = ht;
+    const d = Math.min(devicePixelRatio || 1, SW < 760 ? 1.5 : 2);
+    cv.width = SW * d; cv.height = SH * d; cx.setTransform(d, 0, 0, d, 0, 0);
+    stars = Array.from({ length: Math.round(SW * SH / 7000) }, () => ({ x: Math.random() * SW, y: Math.random() * SH, r: Math.random() * 1.3 + .3, p: Math.random() * 6.28, s: Math.random() * .6 + .2 }));
+    rocks = Array.from({ length: SW < 760 ? 5 : 11 }, makeRock);
   };
   const drawStars = (t) => {
-    if (!calm && innerWidth < 760 && t - lastT < 30) { requestAnimationFrame(drawStars); return; }
-    cx.clearRect(0, 0, innerWidth, innerHeight);
+    if (!calm && SW < 760 && (t - lastT < 30 || performance.now() - scrolledAt < 160)) { requestAnimationFrame(drawStars); return; }
+    cx.clearRect(0, 0, SW, SH);
     for (const s of stars) {
-      const y = (s.y - scrollY * s.s * .15) % innerHeight;
+      const y = (s.y - scrollY * s.s * .15) % SH;
       cx.globalAlpha = calm ? .7 : .35 + .65 * Math.abs(Math.sin(s.p + t / 1400 * s.s));
-      cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(s.x, y < 0 ? y + innerHeight : y, s.r, 0, 6.28); cx.fill();
+      cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(s.x, y < 0 ? y + SH : y, s.r, 0, 6.28); cx.fill();
     }
     const dt = Math.min(50, t - lastT || 16); lastT = t;
     // Debris: slow drift and tumble, wraps around the screen, parallax by size.
-    const H = innerHeight + 80, W = innerWidth + 80;
+    const H = SH + 80, W = SW + 80;
     for (const k of rocks) {
       if (!calm) { k.x += k.vx * dt; k.y += k.vy * dt; k.a += k.va * dt; }
       k.x = ((k.x + 40) % W + W) % W - 40;
