@@ -268,6 +268,15 @@
   .fly-on .fly-stage .project { background: radial-gradient(500px circle at var(--x, -999px) var(--y, -999px), rgba(124, 200, 228, .12), transparent 60%), #0f1626; } /* solid, so the card behind never shows through */
   .fly-on #work .head { margin-bottom: 0; }
   .fly-count { display: none; }
+  /* Phones: compact fly-through cards (video, title, problem, result) so a whole card fits on screen */
+  @media (max-width: 900px) {
+    .fly-on .fly-stage .project { top: 52%; gap: 12px; padding: 14px 14px 18px; border-width: 2px; }
+    .fly-on .fly-stage .project ul { display: none; }
+    .fly-on .fly-stage .project h3 { font-size: 22px; margin-top: 4px; }
+    .fly-on .fly-stage .project .problem { font-size: 15px; margin-top: 8px; }
+    .fly-on .fly-stage .project .result { font-size: 15px; margin-top: 12px; padding: 10px 12px; }
+    .fly-on .fly-count { right: 20px; bottom: 16px; }
+  }
   .fly-on .fly-count { display: block; position: absolute; right: max(24px, calc(50vw - 590px)); bottom: 22px; margin: 0; z-index: 300; font-size: 14px; letter-spacing: .15em; color: var(--muted); }
   .fly-count b { color: var(--cyan); font-size: 20px; }
 
@@ -855,7 +864,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Projects fly-through: only on roomy screens, where a whole card fits in view.
   const fly = document.querySelector(".fly"), cards = [...fly.querySelectorAll(".project")], count = fly.querySelector(".fly-count b");
-  const flyOK = () => !calm && innerWidth > 900 && innerHeight > 640;
+  const flyOK = () => !calm && (innerWidth > 900 ? innerHeight > 640 : innerHeight > 560);
   // Scroll sets a target; the scene glides toward it every frame, so the motion stays smooth.
   let flyTarget = 0, flyNow = 0, flyRaf = 0;
   const flyRender = (te) => {
