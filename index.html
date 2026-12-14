@@ -156,7 +156,37 @@
   /* Staggered list entrance: bullets and tags cascade in after their column */
   .js [data-reveal] li { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; transition-delay: calc(.35s + var(--i, 0) * 70ms); }
   .js [data-reveal].in li { opacity: 1; transform: none; }
+
+  /* --- Round 2 from the library --- */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Word rotate */
+  .rotator { display: inline-block; color: var(--cyan); perspective: 400px; }
+  .rotator > span { display: inline-block; transform-origin: 50% 100%; }
+  .rotator > span.flip { animation: flip-in .55s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes flip-in { from { opacity: 0; transform: rotateX(-90deg) translateY(.2em); } to { opacity: 1; transform: none; } }
+  /* Marquee ticker */
+  .ticker { overflow: hidden; border-block: 1px solid var(--line); padding: 16px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .ticker .track { display: flex; width: max-content; animation: ticker 32s linear infinite; }
+  .ticker span { font-weight: 700; font-size: 18px; color: var(--soft); padding: 0 22px; white-space: nowrap; }
+  .ticker span::after { content: "\2726"; color: var(--cyan); margin-left: 44px; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  /* Text on a circle around the About photo */
+  .photo-wrap { position: relative; width: 240px; height: 240px; display: grid; place-items: center; margin-bottom: 20px; }
+  .photo-wrap .photo { margin: 0; }
+  .photo-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 22s linear infinite; }
+  .photo-wrap text { fill: var(--cyan); font-size: 11.5px; font-weight: 700; letter-spacing: .18em; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Text highlight on scroll: words ink in from grey to white */
+  .ink .w { color: #4a5361; transition: color .25s; }
+  .ink .w.on { color: var(--text); }
+  /* Attention pulse on the header Hire me */
+  header .btn.dark { animation: pulse 2.4s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: inset 0 0 0 2px var(--cyan), 0 0 0 0 rgba(19, 187, 255, .55); } 100% { box-shadow: inset 0 0 0 2px var(--cyan), 0 0 0 14px rgba(19, 187, 255, 0); } }
+  /* 3D tilt (skills) and magnetic buttons are driven by JS; keep their motion smooth */
+  .skills div { transform-style: preserve-3d; will-change: transform; }
+  .magnet { transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .2s, background .2s, color .2s; }
   @media (prefers-reduced-motion: reduce) {
+    .ink .w { color: inherit; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .js [data-reveal] li { opacity: 1; transform: none; }
     .hero h1 em { background: none; color: var(--cyan); }
@@ -185,7 +215,7 @@
     <div class="copy">
       <p class="hi">Hi, I’m</p>
       <h1><span class="line"><span>Kyle Angel</span></span><span class="line"><em>Bayani</em></span></h1>
-      <p class="role">I build <span>AI automations</span> that take busywork off your team, whatever its size.</p>
+      <p class="role">I build <span class="sr-only">AI automations</span><span class="rotator" aria-hidden="true"><span>AI automations</span></span> that take busywork off your team, whatever its size.</p>
       <p class="lede">BSIT graduate and AI data annotator from the Philippines. I know hardware and software inside out, and I turn repetitive work into workflows that run on their own, for small businesses and large teams alike. Below are six I built and recorded end to end.</p>
       <div class="ctas">
         <a class="btn primary" href="#work">Watch the six demos</a>
@@ -200,7 +230,9 @@
     </div>
   </div>
 
-  <section id="work" class="block">
+  <div class="ticker" aria-hidden="true"><div class="track"><span>n8n</span><span>Gemini</span><span>Groq</span><span>TiDB Cloud</span><span>Vector search</span><span>Next.js</span><span>React</span><span>Notion API</span><span>Discord</span><span>SQL</span><span>Docker</span><span>Git</span><span>AI data annotation</span><span>n8n</span><span>Gemini</span><span>Groq</span><span>TiDB Cloud</span><span>Vector search</span><span>Next.js</span><span>React</span><span>Notion API</span><span>Discord</span><span>SQL</span><span>Docker</span><span>Git</span><span>AI data annotation</span></div></div>
+
+  <section id="work" class="block" style="border-top:0">
     <div class="head" data-reveal>
       <h2>Six automations,<br>recorded end to end</h2>
       <p>Each demo runs on real AI, a real cloud database and real alerts. I built them for my practice brand, Kairu Automation, using fictional sample businesses. Your problem isn't on this list? I build custom automations around whatever process is slowing your team down.</p>
@@ -306,9 +338,12 @@
   <section id="about" class="block">
     <div class="about">
       <div class="intro" data-reveal>
-        <img class="photo" src="photo.jpg" alt="Kyle Angel Bayani in his graduation photo" width="180" height="180" onerror="this.remove()">
+        <div class="photo-wrap">
+          <svg viewBox="0 0 240 240" aria-hidden="true"><defs><path id="ring" d="M120,120 m-106,0 a106,106 0 1,1 212,0 a106,106 0 1,1 -212,0"/></defs><text><textPath href="#ring" textLength="664" lengthAdjust="spacing">AI AUTOMATION • AI DATA ANNOTATION • BSIT GRADUATE • </textPath></text></svg>
+          <img class="photo" src="photo.jpg" alt="Kyle Angel Bayani in his graduation photo" width="180" height="180" onerror="this.remove()">
+        </div>
         <h2 style="margin-bottom:28px">About me</h2>
-        <p>I'm Kyle, a BSIT graduate from the Philippines who likes making computers do the boring parts of work.</p>
+        <p class="ink">I'm Kyle, a BSIT graduate from the Philippines who likes making computers do the boring parts of work.</p>
         <p>My IT background covers both sides: setting up and troubleshooting hardware, and installing, configuring and supporting software. As an AI data annotator, I've labeled and reviewed data for AI training, following detailed guidelines where accuracy matters.</p>
         <p>Now I combine both: I build AI automations that connect the tools a business already uses, and I test them until they hold up with real, messy input.</p>
       </div>
@@ -367,6 +402,50 @@
   const bar = document.querySelector(".progress");
   const setBar = () => { const max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")"; };
   addEventListener("scroll", setBar, { passive: true }); setBar();
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Word rotate in the hero.
+  const words = ["AI automations", "AI chatbots", "document readers", "data reports"];
+  const rot = document.querySelector(".rotator > span");
+  let wi = 0;
+  if (!calm) setInterval(() => {
+    wi = (wi + 1) % words.length;
+    rot.textContent = words[wi];
+    rot.classList.remove("flip"); void rot.offsetWidth; rot.classList.add("flip");
+  }, 2600);
+
+  // Text highlight on scroll.
+  const ink = document.querySelector(".ink");
+  if (!calm) {
+    ink.innerHTML = ink.textContent.split(" ").map((w) => "<span class=w>" + w + "</span>").join(" ");
+    const ws = ink.querySelectorAll(".w");
+    const paint = () => {
+      const r = ink.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (innerHeight * .5)));
+      ws.forEach((w, i) => w.classList.toggle("on", i < p * ws.length));
+    };
+    addEventListener("scroll", paint, { passive: true }); paint();
+  }
+
+  // 3D tilt on skill cards, magnetic pull on buttons (mouse only).
+  if (!calm) {
+    document.querySelectorAll(".skills div").forEach((c) => {
+      c.addEventListener("pointermove", (e) => {
+        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        c.style.transform = "perspective(700px) rotateY(" + x * 12 + "deg) rotateX(" + -y * 12 + "deg) translateY(-4px)";
+      });
+      c.addEventListener("pointerleave", () => { c.style.transform = ""; });
+    });
+    document.querySelectorAll(".ctas .btn, .contact .btn").forEach((b) => {
+      b.classList.add("magnet");
+      b.addEventListener("pointermove", (e) => {
+        const r = b.getBoundingClientRect();
+        b.style.transform = "translate(" + (e.clientX - r.left - r.width / 2) * .25 + "px," + (e.clientY - r.top - r.height / 2) * .35 + "px)";
+      });
+      b.addEventListener("pointerleave", () => { b.style.transform = ""; });
+    });
+  }
 
   // Card spotlight follows the pointer.
   document.querySelectorAll(".project").forEach((card) => card.addEventListener("pointermove", (e) => {
