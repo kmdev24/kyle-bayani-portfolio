@@ -278,6 +278,13 @@
   .timeline > li:nth-of-type(even)::before { right: auto; left: -8px; }
   .job { background: var(--bg-2); border: 1px solid rgba(124, 200, 228, .3); border-radius: 16px; padding: 20px 22px; transition: border-color .3s, box-shadow .3s; }
   .job:hover { border-color: var(--cyan); box-shadow: 0 0 34px -10px rgba(124, 200, 228, .6); }
+  /* Immersive timeline: cards swing in from their side in 3D and settle flat at the screen centre */
+  .timeline { perspective: 1200px; }
+  .timeline > li { transform-style: preserve-3d; }
+  .job { will-change: transform, opacity; }
+  .timeline > li.now .job { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(124, 200, 228, .35), 0 24px 60px -20px rgba(124, 200, 228, .45); background: rgba(20, 30, 48, .92); }
+  .timeline > li::before { transition: background .4s, box-shadow .4s, scale .4s; }
+  .timeline > li.now::before { background: var(--warm); border-color: var(--warm); box-shadow: 0 0 0 6px rgba(240, 182, 127, .18), 0 0 18px var(--warm); scale: 1.25; }
   .job .when { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--warm); }
   .job h3 { margin: 6px 0 0; font-size: 21px; line-height: 1.2; letter-spacing: -.015em; }
   .job .co { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
@@ -802,6 +809,29 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const tl = document.querySelector(".timeline");
   const beam = () => { const b = tl.getBoundingClientRect(); tl.style.setProperty("--tl", Math.min(1, Math.max(0, (innerHeight * .65 - b.top) / b.height))); };
   addEventListener("scroll", beam, { passive: true }); beam();
+
+  // Experience cards: 3D swing driven by each card's distance from the screen centre.
+  const jobs = [...tl.querySelectorAll(":scope > li")];
+  let jobRaf = 0;
+  const jobScene = () => {
+    jobRaf = 0;
+    const mid = innerHeight / 2, narrow = innerWidth < 760;
+    let best = null, bestD = 1e9;
+    jobs.forEach((li, i) => {
+      const card = li.firstElementChild, b = li.getBoundingClientRect();
+      const t = Math.max(-1.2, Math.min(1.2, (b.top + b.height / 2 - mid) / innerHeight)); // <0 above centre, >0 below
+      const a = Math.abs(t), side = narrow ? 0 : (i % 2 ? 1 : -1);
+      if (a < bestD) { bestD = a; best = li; }
+      if (calm) return;
+      card.style.transform = narrow
+        ? "rotateX(" + t * -28 + "deg) translateZ(" + a * -120 + "px) scale(" + (1 - a * .12) + ")"
+        : "translateX(" + side * a * 90 + "px) rotateY(" + side * -t * 38 + "deg) rotateX(" + t * -10 + "deg) translateZ(" + a * -260 + "px)";
+      card.style.opacity = Math.max(.15, 1 - a * .9);
+    });
+    jobs.forEach((li) => li.classList.toggle("now", li === best && bestD < .45));
+  };
+  addEventListener("scroll", () => { if (!jobRaf) jobRaf = requestAnimationFrame(jobScene); }, { passive: true });
+  addEventListener("resize", jobScene); jobScene();
 
   // Card spotlight follows the pointer.
   document.querySelectorAll(".project").forEach((card) => card.addEventListener("pointermove", (e) => {
