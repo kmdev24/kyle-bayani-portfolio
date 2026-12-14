@@ -201,11 +201,19 @@
   .stage .brand { z-index: 3; translate: -50% -50%; width: 100%; }
   .stage .brand b { display: block; font-size: clamp(56px, 11vw, 150px); line-height: .9; letter-spacing: -.05em; font-weight: 800; }
   .stage .brand b span { color: var(--cyan); text-shadow: 0 0 40px rgba(19, 187, 255, .5); }
+  /* 3D name: stacked copies pushed back in depth make a solid block of letters that turns as you scroll */
+  .stage .brand { perspective: 1100px; }
+  .name3d { position: relative; display: inline-block; transform-style: preserve-3d; will-change: transform; }
+  .name3d b.front { position: relative; background: linear-gradient(180deg, #fff 30%, #bfe6fa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .name3d b.front span { -webkit-text-fill-color: var(--cyan); }
+  .name3d b.layer { position: absolute; left: 0; top: 0; color: var(--shade); }
+  .name3d b.layer span { color: inherit; text-shadow: none; }
+  .name3d b.layer:last-of-type { text-shadow: 0 30px 60px rgba(19, 187, 255, .35); }
   .stage .brand p { margin: 18px 0 0; font-size: clamp(18px, 2vw, 22px); color: var(--soft); }
   .gear-wrap { --g: min(34vmin, 300px); width: var(--g); height: var(--g); margin: calc(var(--g) / -2) 0 0 calc(var(--g) / -2); top: 40%; z-index: 2; opacity: 0; }
   .gear-wrap .gear { width: 100%; height: 100%; filter: drop-shadow(0 0 28px rgba(19, 187, 255, .45)); }
   .gear-wrap .mark-in { position: absolute; inset: 37%; width: 26%; height: 26%; }
-  .cap { z-index: 3; top: auto; bottom: 12%; translate: -50% 0; margin: 0; width: 100%; font-size: clamp(40px, 7vw, 96px); font-weight: 800; letter-spacing: -.04em; line-height: 1; opacity: 0; }
+  .cap { z-index: 3; top: auto; bottom: 5%; translate: -50% 0; margin: 0; width: 100%; font-size: clamp(40px, 7vw, 96px); font-weight: 800; letter-spacing: -.04em; line-height: 1; opacity: 0; }
   .cap em { font-style: normal; color: var(--cyan); }
   .stage .hint { z-index: 3; top: auto; bottom: 28px; translate: -50% 0; margin: 0; font-size: 13px; letter-spacing: .2em; color: var(--muted); }
   .stage .hint::after { content: ""; display: block; width: 22px; height: 34px; margin: 10px auto 0; border: 2px solid var(--muted); border-radius: 12px; background: linear-gradient(var(--cyan), var(--cyan)) 50% 6px / 3px 7px no-repeat; animation: wheel 1.6s ease-in-out infinite; }
@@ -281,7 +289,7 @@
       <div class="orb" title="Git" data-a="-135" data-r="0.55"><img src="https://cdn.simpleicons.org/git" alt="" width="34" height="34" loading="eager" style="--d:-6.0s"></div>
       <div class="orb" title="Vercel" data-a="45" data-r="0.58"><img src="https://cdn.simpleicons.org/vercel/white" alt="" width="34" height="34" loading="eager" style="--d:-6.6s"></div>
       <div class="gear-wrap"><svg class="gear" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="#1c2a42" stroke="#13bbff" stroke-width="1.2"><rect x="-7" y="-49" width="14" height="18" rx="3" transform="rotate(0)"/><rect x="-7" y="-49" width="14" height="18" rx="3" transform="rotate(36)"/><rect x="-7" y="-49" width="14" height="18" rx="3" transform="rotate(72)"/><rect x="-7" y="-49" width="14" height="18" rx="3" transform="rotate(108)"/><rect x="-7" y="-49" width="14" height="18" rx="3" transform="rotate(144)"/><rect x="-7" y="-49" width="14" height="18" rx="3" transform="rotate(180)"/><rect x="-7" y="-49" width="14" height="18" rx="3" transform="rotate(216)"/><rect x="-7" y="-49" width="14" height="18" rx="3" transform="rotate(252)"/><rect x="-7" y="-49" width="14" height="18" rx="3" transform="rotate(288)"/><rect x="-7" y="-49" width="14" height="18" rx="3" transform="rotate(324)"/><circle r="35"/></g><circle r="35" fill="#1c2a42"/><circle r="27" fill="none" stroke="rgba(19,187,255,.35)" stroke-width="1" stroke-dasharray="3 4"/><circle r="18" fill="#070b14" stroke="#13bbff" stroke-width="1.2"/></svg><svg class="mark-in" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 14h7c3 0 4-6 8-6h3M12 14h11M12 14c3 0 4 6 8 6h3" fill="none" stroke="#13bbff" stroke-width="2.2" stroke-linecap="round"/><circle cx="23" cy="8" r="2.2" fill="#fff"/></svg></div>
-      <div class="brand"><b>Kyle Bayani<span>.</span></b><p>Busywork in. Workflows out.</p></div>
+      <div class="brand"><div class="name3d"><b class="front">Kyle Bayani<span>.</span></b></div><p>Busywork in. Workflows out.</p></div>
       <p class="cap c1">Busywork <em>in.</em></p>
       <p class="cap c2">Workflows <em>out.</em></p>
       <p class="hint" aria-hidden="true">SCROLL</p>
@@ -557,6 +565,17 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const c1 = intro.querySelector(".c1"), c2 = intro.querySelector(".c2"), hint = intro.querySelector(".hint");
   const sideGears = document.querySelectorAll(".side-gear");
   const band = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a))); // 0..1 between a and b
+  // Build the 3D depth: copies of the name stacked behind the front face, darker as they go back.
+  const name3d = intro.querySelector(".name3d"), front = name3d.querySelector(".front"), tag = brand.querySelector("p");
+  for (let i = 18; i >= 1; i--) {
+    const l = front.cloneNode(true);
+    l.className = "layer"; l.setAttribute("aria-hidden", "true");
+    l.style.transform = "translateZ(" + -i * 1.6 + "px)";
+    l.style.setProperty("--shade", "hsl(199 " + (85 - i) + "% " + (34 - i * 1.1) + "%)");
+    name3d.insertBefore(l, front);
+  }
+  let mx = 0, my = 0; // pointer tilt
+  intro.addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; scene(); });
   const scene = () => {
     const p = calm ? 0 : band(-intro.getBoundingClientRect().top, 0, intro.offsetHeight - innerHeight);
     const e = p * p * (3 - 2 * p), W = innerWidth / 2 * .9, H = innerHeight / 2 * .9;
@@ -566,8 +585,10 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const rx = W * r + (rf - W * r) * e, ry = H * r + (rf * .8 - H * r) * e;
       o.style.transform = "translate(" + Math.cos(a) * rx + "px," + (Math.sin(a) * ry + gy * e) + "px) scale(" + (1 - .25 * e) + ")";
     });
-    brand.style.opacity = 1 - band(p, .05, .22);
-    brand.style.transform = "scale(" + (1 - .2 * band(p, 0, .22)) + ")";
+    // The name drops below the gear like a mug, shrinks, and turns in 3D as you scroll.
+    const m = band(p, .04, .35), s2 = innerWidth < 760 ? .7 : .5;
+    tag.style.opacity = 1 - band(p, .03, .15);
+    name3d.style.transform = calm ? "" : "translateY(" + m * innerHeight * .22 + "px) scale(" + (1 - (1 - s2) * m) + ") rotateX(" + (8 + 22 * m - my * 20) + "deg) rotateY(" + (Math.sin(p * Math.PI * 3) * 32 * (.4 + .6 * m) + mx * 30) + "deg)";
     hint.style.opacity = 1 - band(p, 0, .08);
     gearWrap.style.opacity = band(p, .12, .3);
     gearWrap.style.transform = "scale(" + (.6 + .4 * band(p, .12, .35)) + ")";
