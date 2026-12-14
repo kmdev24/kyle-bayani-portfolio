@@ -130,9 +130,41 @@
     .js [data-reveal] { opacity: 1; transform: none; }
   }
   .hero .role span { color: var(--cyan); }
+
+  /* Motion picked from the BrewedOps Motion Library, rebuilt in plain CSS/JS. */
+  /* Scroll progress bar */
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 20; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); transform-origin: 0 50%; transform: scaleX(0); }
+  /* Aurora: soft cyan light drifting behind the hero */
+  .hero { position: relative; isolation: isolate; }
+  .hero::before { content: ""; position: absolute; z-index: -1; inset: 5% -15% 10% 20%; background: radial-gradient(closest-side at 30% 40%, rgba(19, 187, 255, .28), transparent), radial-gradient(closest-side at 70% 60%, rgba(60, 110, 255, .22), transparent), radial-gradient(closest-side at 55% 25%, rgba(19, 220, 200, .14), transparent); filter: blur(50px); animation: aurora 16s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes aurora { from { transform: translate(-4%, 2%) rotate(0deg) scale(1); } to { transform: translate(6%, -4%) rotate(14deg) scale(1.12); } }
+  /* Split headline: each line rises out of a mask */
+  .hero h1 { animation: none !important; }
+  .hero h1 .line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+  .hero h1 .line > span { display: inline-block; animation: line-up 1s cubic-bezier(.2, .8, .2, 1) both .15s; }
+  .hero h1 .line + .line > span { animation-delay: .3s; }
+  @keyframes line-up { from { transform: translateY(105%); } to { transform: none; } }
+  /* Text shine sweep across "Bayani" */
+  .hero h1 em { display: inline-block; text-shadow: none; filter: drop-shadow(0 0 22px rgba(19, 187, 255, .4)); background: linear-gradient(100deg, var(--cyan) 40%, #e6f8ff 50%, var(--cyan) 60%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: line-up 1s cubic-bezier(.2, .8, .2, 1) both .3s, shine 4.5s ease-in-out 1.4s infinite; }
+  @keyframes shine { 0% { background-position: 100% 0; } 40%, 100% { background-position: -50% 0; } }
+  /* Button shine sweep */
+  .btn { position: relative; overflow: hidden; }
+  .btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%); transform: translateX(-120%); transition: transform .7s ease; pointer-events: none; }
+  .btn:hover::after { transform: translateX(120%); }
+  /* Spotlight: a soft light follows the pointer across each project card */
+  .project { background: radial-gradient(500px circle at var(--x, -999px) var(--y, -999px), rgba(19, 187, 255, .12), transparent 60%), var(--bg-2); }
+  /* Staggered list entrance: bullets and tags cascade in after their column */
+  .js [data-reveal] li { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; transition-delay: calc(.35s + var(--i, 0) * 70ms); }
+  .js [data-reveal].in li { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js [data-reveal] li { opacity: 1; transform: none; }
+    .hero h1 em { background: none; color: var(--cyan); }
+  }
 </style>
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
 
 <header>
   <div class="wrap">
@@ -152,7 +184,7 @@
   <div class="hero">
     <div class="copy">
       <p class="hi">Hi, I’m</p>
-      <h1>Kyle Angel<br><em>Bayani</em></h1>
+      <h1><span class="line"><span>Kyle Angel</span></span><span class="line"><em>Bayani</em></span></h1>
       <p class="role">I build <span>AI automations</span> that take busywork off your team, whatever its size.</p>
       <p class="lede">BSIT graduate and AI data annotator from the Philippines. I know hardware and software inside out, and I turn repetitive work into workflows that run on their own, for small businesses and large teams alike. Below are six I built and recorded end to end.</p>
       <div class="ctas">
@@ -326,7 +358,21 @@
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { threshold: 0.15 });
-  document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+  document.querySelectorAll("[data-reveal]").forEach((el) => {
+    el.querySelectorAll("li").forEach((li, i) => li.style.setProperty("--i", i));
+    io.observe(el);
+  });
+
+  // Scroll progress bar.
+  const bar = document.querySelector(".progress");
+  const setBar = () => { const max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")"; };
+  addEventListener("scroll", setBar, { passive: true }); setBar();
+
+  // Card spotlight follows the pointer.
+  document.querySelectorAll(".project").forEach((card) => card.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--x", e.clientX - r.left + "px"); card.style.setProperty("--y", e.clientY - r.top + "px");
+  }));
 
   // Only one demo plays at a time.
   document.addEventListener('play', (e) => {
