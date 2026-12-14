@@ -230,6 +230,11 @@
   .gear-3d { transform: rotateX(28deg); }
   .gear-spin svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .gear-spin .gear-layer { filter: brightness(var(--b)); }
+  @media (max-width: 760px) {
+    .gear-wrap .gear, .gear-wrap .mark-in { filter: none; }
+    .hero::before { animation: none; filter: blur(30px); }
+    header .wrap { backdrop-filter: none; background: rgba(12, 18, 32, .94); }
+  }
   .cap { z-index: 3; top: auto; bottom: 5%; translate: -50% 0; margin: 0; width: 100%; font-size: clamp(40px, 7vw, 96px); font-weight: 800; letter-spacing: -.04em; line-height: 1; opacity: 0; }
   .cap em { font-style: normal; color: var(--cyan); }
   .stage .hint { z-index: 3; top: auto; bottom: 28px; translate: -50% 0; margin: 0; font-size: 13px; letter-spacing: .2em; color: var(--muted); }
@@ -692,25 +697,27 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const R = 7 + Math.random() ** 1.6 * 40, n = 9 + (Math.random() * 5 | 0);
     const pts = Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, k = R * (.72 + Math.random() * .32); return [Math.cos(a) * k, Math.sin(a) * k]; });
     const craters = Array.from({ length: R > 12 ? 3 : 1 }, () => [(Math.random() - .5) * R, (Math.random() - .5) * R, R * (.1 + Math.random() * .14)]);
-    return { x: Math.random() * innerWidth, y: Math.random() * innerHeight, R, pts, craters, a: Math.random() * 6.28, va: (Math.random() - .5) * .0005, vx: (Math.random() - .5) * .012, vy: (Math.random() - .5) * .008, s: .25 + R / 60 };
+    // Paint the rock once into its own small canvas; each frame only rotates and stamps it.
+    const S = Math.ceil(R * 2.4), sp = document.createElement("canvas"), sx = sp.getContext("2d");
+    sp.width = sp.height = S; sx.translate(S / 2, S / 2);
+    sx.beginPath(); pts.forEach(([px, py], i) => i ? sx.lineTo(px, py) : sx.moveTo(px, py)); sx.closePath();
+    const g = sx.createRadialGradient(-R * .4, -R * .4, R * .1, 0, 0, R * 1.1);
+    g.addColorStop(0, "#8a93a6"); g.addColorStop(.55, "#4a5266"); g.addColorStop(1, "#1c2232");
+    sx.globalAlpha = .85; sx.fillStyle = g; sx.fill();
+    sx.strokeStyle = "rgba(124, 200, 228, .18)"; sx.lineWidth = 1; sx.stroke();
+    sx.fillStyle = "rgba(10, 15, 28, .45)";
+    for (const [qx, qy, qr] of craters) { sx.beginPath(); sx.arc(qx, qy, qr, 0, 6.28); sx.fill(); }
+    return { sprite: sp, S, x: Math.random() * innerWidth, y: Math.random() * innerHeight, R, a: Math.random() * 6.28, va: (Math.random() - .5) * .0005, vx: (Math.random() - .5) * .012, vy: (Math.random() - .5) * .008, s: .25 + R / 60 };
   };
   const drawRock = (k, y) => {
-    cx.save(); cx.translate(k.x, y); cx.rotate(k.a);
-    cx.beginPath(); k.pts.forEach(([px, py], i) => i ? cx.lineTo(px, py) : cx.moveTo(px, py)); cx.closePath();
-    const g = cx.createRadialGradient(-k.R * .4, -k.R * .4, k.R * .1, 0, 0, k.R * 1.1);
-    g.addColorStop(0, "#8a93a6"); g.addColorStop(.55, "#4a5266"); g.addColorStop(1, "#1c2232");
-    cx.globalAlpha = .85; cx.fillStyle = g; cx.fill();
-    cx.strokeStyle = "rgba(124, 200, 228, .18)"; cx.lineWidth = 1; cx.stroke();
-    cx.fillStyle = "rgba(10, 15, 28, .45)";
-    for (const [qx, qy, qr] of k.craters) { cx.beginPath(); cx.arc(qx, qy, qr, 0, 6.28); cx.fill(); }
-    cx.restore();
+    cx.save(); cx.translate(k.x, y); cx.rotate(k.a); cx.drawImage(k.sprite, -k.S / 2, -k.S / 2); cx.restore();
   };
   const spawnMeteor = () => {
     const dir = Math.random() < .5 ? -1 : 1, ang = (20 + Math.random() * 18) * Math.PI / 180, sp = .9 + Math.random() * .6;
     meteors.push({ x: innerWidth * (dir > 0 ? Math.random() * .6 : .4 + Math.random() * .6), y: Math.random() * innerHeight * .45, vx: Math.cos(ang) * sp * dir, vy: Math.sin(ang) * sp, life: 0, max: 700 + Math.random() * 500, len: 120 + Math.random() * 120 });
   };
   const sizeStars = () => {
-    const d = devicePixelRatio || 1;
+    const d = Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.5 : 2);
     cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0);
     stars = Array.from({ length: Math.round(innerWidth * innerHeight / 7000) }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 1.3 + .3, p: Math.random() * 6.28, s: Math.random() * .6 + .2 }));
     rocks = Array.from({ length: innerWidth < 760 ? 5 : 11 }, makeRock);
@@ -743,8 +750,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
         g.addColorStop(0, "rgba(255, 255, 255, " + fade + ")"); g.addColorStop(.3, "rgba(124, 200, 228, " + fade * .5 + ")"); g.addColorStop(1, "rgba(124, 200, 228, 0)");
         cx.globalAlpha = 1; cx.strokeStyle = g; cx.lineWidth = 2; cx.lineCap = "round";
         cx.beginPath(); cx.moveTo(m.x, m.y); cx.lineTo(tx, ty); cx.stroke();
-        cx.fillStyle = "rgba(255, 255, 255, " + fade + ")"; cx.shadowColor = "#cfeaff"; cx.shadowBlur = 12;
-        cx.beginPath(); cx.arc(m.x, m.y, 1.8, 0, 6.28); cx.fill(); cx.shadowBlur = 0;
+        cx.fillStyle = "rgba(207, 234, 255, " + fade * .25 + ")"; cx.beginPath(); cx.arc(m.x, m.y, 5, 0, 6.28); cx.fill();
+        cx.fillStyle = "rgba(255, 255, 255, " + fade + ")"; cx.beginPath(); cx.arc(m.x, m.y, 1.8, 0, 6.28); cx.fill();
       }
     }
     cx.globalAlpha = 1;
@@ -760,21 +767,23 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sideGears = document.querySelectorAll(".side-gear");
   { // gear thickness: darker copies behind the front face
     const frontGear = gearSpin.querySelector(".gear");
-    for (let i = 14; i >= 1; i--) {
+    const gl = innerWidth < 760 ? 6 : 14;
+    for (let i = gl; i >= 1; i--) {
       const l = frontGear.cloneNode(true);
       l.setAttribute("class", "gear-layer");
-      l.style.transform = "translateZ(" + -i * 2.2 + "px)";
-      l.style.setProperty("--b", (.75 - i * .035).toFixed(2));
+      l.style.transform = "translateZ(" + -i * 2.2 * 14 / gl + "px)";
+      l.style.setProperty("--b", (.75 - i * .49 / gl).toFixed(2));
       gearSpin.insertBefore(l, frontGear);
     }
   }
   const band = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a))); // 0..1 between a and b
   // Build the 3D depth: copies of the name stacked behind the front face, darker as they go back.
   const name3d = intro.querySelector(".name3d"), front = name3d.querySelector(".front"), tag = brand.querySelector("p");
-  for (let i = 18; i >= 1; i--) {
+  const nl = innerWidth < 760 ? 8 : 18;
+  for (let i = nl; i >= 1; i--) {
     const l = front.cloneNode(true);
     l.className = "layer"; l.setAttribute("aria-hidden", "true");
-    l.style.transform = "translateZ(" + -i * 1.6 + "px)";
+    l.style.transform = "translateZ(" + -i * 1.6 * 18 / nl + "px)";
     l.style.setProperty("--shade", "hsl(199 " + (85 - i) + "% " + (34 - i * 1.1) + "%)");
     name3d.insertBefore(l, front);
   }
@@ -806,7 +815,9 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       sideGears.forEach((s, i) => { s.style.transform = "rotate(" + scrollY * (i ? -.12 : .18) + "deg)"; });
     }
   };
-  addEventListener("scroll", scene, { passive: true }); addEventListener("resize", scene); scene();
+  let sceneRaf = 0;
+  addEventListener("scroll", () => { if (!sceneRaf) sceneRaf = requestAnimationFrame(() => { sceneRaf = 0; scene(); }); }, { passive: true });
+  addEventListener("resize", scene); scene();
 
 // Projects fly-through: only on roomy screens, where a whole card fits in view.
   const fly = document.querySelector(".fly"), cards = [...fly.querySelectorAll(".project")], count = fly.querySelector(".fly-count b");
