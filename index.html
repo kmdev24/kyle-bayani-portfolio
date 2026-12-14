@@ -195,7 +195,7 @@
   /* --- Space theme, inspired by brewedops.com --- */
   #stars { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
   /* Intro scroll scene: tool icons swirl in around a gear that turns as you scroll */
-  .intro { height: 300vh; margin-top: -80px; }
+  .intro-scene { height: 300vh; margin-top: -80px; }
   .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; text-align: center; }
   .stage > * { position: absolute; left: 50%; top: 50%; }
   .stage .brand { z-index: 3; translate: -50% -50%; width: 100%; }
@@ -237,7 +237,7 @@
   .fly-on .fly-count { display: block; position: absolute; right: max(24px, calc(50vw - 590px)); bottom: 22px; margin: 0; z-index: 300; font-size: 14px; letter-spacing: .15em; color: var(--muted); }
   .fly-count b { color: var(--cyan); font-size: 20px; }
   @media (prefers-reduced-motion: reduce) {
-    .intro { height: auto; }
+    .intro-scene { height: auto; }
     .ink .w { color: inherit; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .js [data-reveal] li { opacity: 1; transform: none; }
@@ -266,7 +266,7 @@
 </header>
 
 <main id="top" class="wrap">
-  <section class="intro" aria-label="Intro">
+  <section class="intro-scene" aria-label="Intro">
     <div class="stage">
       <div class="orb" title="n8n" data-a="-150" data-r="0.88"><img src="https://cdn.simpleicons.org/n8n" alt="" width="34" height="34" loading="eager" style="--d:-0.0s"></div>
       <div class="orb" title="Gemini" data-a="-118" data-r="0.7"><img src="https://cdn.simpleicons.org/googlegemini" alt="" width="34" height="34" loading="eager" style="--d:-0.6s"></div>
@@ -552,7 +552,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (calm) addEventListener("scroll", () => drawStars(0), { passive: true });
 
   // Intro scene: icons swirl in toward the gear; the gears turn with every scroll.
-  const intro = document.querySelector(".intro"), orbs = [...intro.querySelectorAll(".orb")];
+  const intro = document.querySelector(".intro-scene"), orbs = [...intro.querySelectorAll(".orb")];
   const brand = intro.querySelector(".brand"), gearWrap = intro.querySelector(".gear-wrap"), gearEl = intro.querySelector(".gear");
   const c1 = intro.querySelector(".c1"), c2 = intro.querySelector(".c2"), hint = intro.querySelector(".hint");
   const sideGears = document.querySelectorAll(".side-gear");
