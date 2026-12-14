@@ -215,6 +215,7 @@
   /* 3D name: stacked copies pushed back in depth make a solid block of letters that turns as you scroll */
   .stage .brand { perspective: 1100px; }
   .name3d { position: relative; display: inline-block; transform-style: preserve-3d; will-change: transform; }
+  .name3d b { padding: 0 .04em .14em; } /* room for the y descender, or the gradient face gets cut off there */
   .name3d b.front { position: relative; background: linear-gradient(180deg, #fff 30%, #cfe3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .name3d b.front span { -webkit-text-fill-color: var(--cyan); }
   .name3d b.layer { position: absolute; left: 0; top: 0; color: var(--shade); }
