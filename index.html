@@ -591,13 +591,14 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const te = t >= n - 1 ? n - 1 : f + q * q * (3 - 2 * q);
     cards.forEach((c, i) => {
       const d = i - te; // 0 = at the front, >0 = still coming, <0 = already passed
+      const s = i % 2 ? -1 : 1; // alternate sides: odd projects from the right, even from the left; each leaves the way it came
       if (d >= 0) {
-        c.style.transform = "translate3d(" + d * 26 + "vw," + d * -4 + "vh," + d * -700 + "px) rotateY(" + Math.min(d, 1) * -18 + "deg)";
-        c.style.opacity = Math.max(0, Math.min(1, 3.2 - d));
+        c.style.transform = "translate3d(" + s * d * 28 + "vw," + d * -4 + "vh," + d * -700 + "px) rotateY(" + s * Math.min(d, 1) * -22 + "deg)";
+        c.style.opacity = Math.max(0, Math.min(1, 2.2 - d));
         c.style.zIndex = 100 - Math.round(d * 10);
       } else {
-        c.style.transform = "translate3d(" + d * 60 + "vw," + d * -6 + "vh," + d * -500 + "px) rotateY(" + Math.max(d, -1) * -25 + "deg)";
-        c.style.opacity = Math.max(0, 1 + d * 1.8);
+        c.style.transform = "translate3d(" + s * -d * 60 + "vw," + d * -6 + "vh," + d * -500 + "px) rotateY(" + s * Math.max(d, -1) * 25 + "deg)";
+        c.style.opacity = Math.max(0, 1 + d * 3);
         c.style.zIndex = 200;
       }
       const front = Math.abs(d) < .3;
