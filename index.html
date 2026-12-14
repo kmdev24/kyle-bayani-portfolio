@@ -686,11 +686,34 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Starfield: twinkling stars that drift slightly with scroll.
   const cv = document.getElementById("stars"), cx = cv.getContext("2d");
-  let stars = [];
+  let stars = [], rocks = [], meteors = [], lastT = 0, nextMeteor = 1500;
+  // Space debris: lumpy rocks with a lit side and a couple of craters, drifting and tumbling slowly.
+  const makeRock = () => {
+    const R = 7 + Math.random() ** 1.6 * 40, n = 9 + (Math.random() * 5 | 0);
+    const pts = Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, k = R * (.72 + Math.random() * .32); return [Math.cos(a) * k, Math.sin(a) * k]; });
+    const craters = Array.from({ length: R > 12 ? 3 : 1 }, () => [(Math.random() - .5) * R, (Math.random() - .5) * R, R * (.1 + Math.random() * .14)]);
+    return { x: Math.random() * innerWidth, y: Math.random() * innerHeight, R, pts, craters, a: Math.random() * 6.28, va: (Math.random() - .5) * .0005, vx: (Math.random() - .5) * .012, vy: (Math.random() - .5) * .008, s: .25 + R / 60 };
+  };
+  const drawRock = (k, y) => {
+    cx.save(); cx.translate(k.x, y); cx.rotate(k.a);
+    cx.beginPath(); k.pts.forEach(([px, py], i) => i ? cx.lineTo(px, py) : cx.moveTo(px, py)); cx.closePath();
+    const g = cx.createRadialGradient(-k.R * .4, -k.R * .4, k.R * .1, 0, 0, k.R * 1.1);
+    g.addColorStop(0, "#8a93a6"); g.addColorStop(.55, "#4a5266"); g.addColorStop(1, "#1c2232");
+    cx.globalAlpha = .85; cx.fillStyle = g; cx.fill();
+    cx.strokeStyle = "rgba(124, 200, 228, .18)"; cx.lineWidth = 1; cx.stroke();
+    cx.fillStyle = "rgba(10, 15, 28, .45)";
+    for (const [qx, qy, qr] of k.craters) { cx.beginPath(); cx.arc(qx, qy, qr, 0, 6.28); cx.fill(); }
+    cx.restore();
+  };
+  const spawnMeteor = () => {
+    const dir = Math.random() < .5 ? -1 : 1, ang = (20 + Math.random() * 18) * Math.PI / 180, sp = .9 + Math.random() * .6;
+    meteors.push({ x: innerWidth * (dir > 0 ? Math.random() * .6 : .4 + Math.random() * .6), y: Math.random() * innerHeight * .45, vx: Math.cos(ang) * sp * dir, vy: Math.sin(ang) * sp, life: 0, max: 700 + Math.random() * 500, len: 120 + Math.random() * 120 });
+  };
   const sizeStars = () => {
     const d = devicePixelRatio || 1;
     cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0);
     stars = Array.from({ length: Math.round(innerWidth * innerHeight / 7000) }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 1.3 + .3, p: Math.random() * 6.28, s: Math.random() * .6 + .2 }));
+    rocks = Array.from({ length: innerWidth < 760 ? 5 : 11 }, makeRock);
   };
   const drawStars = (t) => {
     cx.clearRect(0, 0, innerWidth, innerHeight);
@@ -699,6 +722,32 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       cx.globalAlpha = calm ? .7 : .35 + .65 * Math.abs(Math.sin(s.p + t / 1400 * s.s));
       cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(s.x, y < 0 ? y + innerHeight : y, s.r, 0, 6.28); cx.fill();
     }
+    const dt = Math.min(50, t - lastT || 16); lastT = t;
+    // Debris: slow drift and tumble, wraps around the screen, parallax by size.
+    const H = innerHeight + 80, W = innerWidth + 80;
+    for (const k of rocks) {
+      if (!calm) { k.x += k.vx * dt; k.y += k.vy * dt; k.a += k.va * dt; }
+      k.x = ((k.x + 40) % W + W) % W - 40;
+      const y = (((k.y - scrollY * k.s * .3 + 40) % H) + H) % H - 40;
+      drawRock(k, y);
+    }
+    // Shooting stars: a bright head with a fading tail, every few seconds.
+    if (!calm) {
+      if ((nextMeteor -= dt) < 0) { spawnMeteor(); nextMeteor = 1800 + Math.random() * 2800; }
+      meteors = meteors.filter((m) => (m.life += dt) < m.max);
+      for (const m of meteors) {
+        m.x += m.vx * dt; m.y += m.vy * dt;
+        const f = m.life / m.max, fade = f < .15 ? f / .15 : 1 - (f - .15) / .85, sp = Math.hypot(m.vx, m.vy);
+        const tx = m.x - m.vx / sp * m.len, ty = m.y - m.vy / sp * m.len;
+        const g = cx.createLinearGradient(m.x, m.y, tx, ty);
+        g.addColorStop(0, "rgba(255, 255, 255, " + fade + ")"); g.addColorStop(.3, "rgba(124, 200, 228, " + fade * .5 + ")"); g.addColorStop(1, "rgba(124, 200, 228, 0)");
+        cx.globalAlpha = 1; cx.strokeStyle = g; cx.lineWidth = 2; cx.lineCap = "round";
+        cx.beginPath(); cx.moveTo(m.x, m.y); cx.lineTo(tx, ty); cx.stroke();
+        cx.fillStyle = "rgba(255, 255, 255, " + fade + ")"; cx.shadowColor = "#cfeaff"; cx.shadowBlur = 12;
+        cx.beginPath(); cx.arc(m.x, m.y, 1.8, 0, 6.28); cx.fill(); cx.shadowBlur = 0;
+      }
+    }
+    cx.globalAlpha = 1;
     if (!calm) requestAnimationFrame(drawStars);
   };
   sizeStars(); addEventListener("resize", sizeStars); requestAnimationFrame(drawStars);
