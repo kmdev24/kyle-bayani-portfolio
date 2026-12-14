@@ -641,10 +641,24 @@
     io.observe(el);
   });
 
+  // All scroll effects share one listener and run at most once per frame.
+  const scrollTasks = [];
+  let scrollRaf = 0;
+  const onScroll = (fn) => { scrollTasks.push(fn); fn(); };
+  addEventListener("scroll", () => { if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; scrollTasks.forEach((f) => f()); }); }, { passive: true });
+
   // Scroll progress bar.
   const bar = document.querySelector(".progress");
   const setBar = () => { const max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")"; };
-  addEventListener("scroll", setBar, { passive: true }); setBar();
+  onScroll(setBar);
+
+  // Swing amount for a card: 0 while it is in the reading zone, up to ±1.2 as it comes in (below) or leaves (above).
+  // Short cards settle when their centre reaches mid-screen; tall ones stay flat while they fill the screen.
+  const swingT = (b) => {
+    const H = innerHeight, c = (b.top + b.bottom) / 2;
+    const inT = Math.min(b.top - H * .2, c - H * .5), outT = Math.max(b.bottom - H * .8, c - H * .5);
+    return Math.max(-1.2, Math.min(1.2, (inT > 0 ? inT : outT < 0 ? outT : 0) / H));
+  };
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -668,7 +682,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const p = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (innerHeight * .5)));
       ws.forEach((w, i) => w.classList.toggle("on", i < p * ws.length));
     };
-    addEventListener("scroll", paint, { passive: true }); paint();
+    onScroll(paint);
   }
 
   // 3D tilt on skill cards, magnetic pull on buttons (mouse only).
@@ -816,9 +830,9 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       sideGears.forEach((s, i) => { s.style.transform = "rotate(" + scrollY * (i ? -.12 : .18) + "deg)"; });
     }
   };
-  let sceneRaf = 0;
-  addEventListener("scroll", () => { if (!sceneRaf) sceneRaf = requestAnimationFrame(() => { sceneRaf = 0; scene(); }); }, { passive: true });
-  addEventListener("resize", scene); scene();
+  // Skip the intro work once it is well out of view.
+  onScroll(() => { if (intro.getBoundingClientRect().bottom > -innerHeight) scene(); });
+  addEventListener("resize", scene);
 
 // Projects fly-through: only on roomy screens, where a whole card fits in view.
   const fly = document.querySelector(".fly"), cards = [...fly.querySelectorAll(".project")], count = fly.querySelector(".fly-count b");
@@ -854,7 +868,18 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const flyScene = () => {
     const on = flyOK();
     document.documentElement.classList.toggle("fly-on", on);
-    if (!on) { cards.forEach((c) => { c.style.transform = c.style.opacity = c.style.zIndex = c.style.pointerEvents = ""; }); return; }
+    if (!on) {
+      cards.forEach((c, i) => {
+        c.style.zIndex = c.style.pointerEvents = "";
+        if (calm) { c.style.transform = c.style.opacity = ""; return; }
+        const b = c.getBoundingClientRect();
+        if (b.bottom < -200 || b.top > innerHeight + 200) return; // off screen: leave it
+        const t = swingT(b), a = Math.abs(t), s = i % 2 ? 1 : -1;
+        c.style.transform = "perspective(1100px) translateX(" + s * a * 14 + "vw) rotateY(" + s * -t * 28 + "deg) rotateX(" + t * -6 + "deg) scale(" + (1 - a * .14) + ")";
+        c.style.opacity = Math.max(.15, 1 - a * .85);
+      });
+      return;
+    }
     const box = fly.getBoundingClientRect(), n = cards.length;
     const t = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight))) * (n - 1);
     // Hold each card at the front for ~35% of its scroll segment.
@@ -864,35 +889,32 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   };
   // In fly mode the cards are always revealed; their motion comes from the scene instead.
   if (flyOK()) fly.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("in"));
-  addEventListener("scroll", flyScene, { passive: true }); addEventListener("resize", flyScene); flyScene();
+  onScroll(flyScene); addEventListener("resize", flyScene);
 
   // Experience timeline: the beam grows with scroll.
   const tl = document.querySelector(".timeline");
   const beam = () => { const b = tl.getBoundingClientRect(); tl.style.setProperty("--tl", Math.min(1, Math.max(0, (innerHeight * .65 - b.top) / b.height))); };
-  addEventListener("scroll", beam, { passive: true }); beam();
+  onScroll(beam);
 
   // Experience cards: 3D swing driven by each card's distance from the screen centre.
   const jobs = [...tl.querySelectorAll(":scope > li")];
-  let jobRaf = 0;
   const jobScene = () => {
-    jobRaf = 0;
-    const mid = innerHeight / 2, narrow = innerWidth < 760;
+    const narrow = innerWidth < 760;
     let best = null, bestD = 1e9;
     jobs.forEach((li, i) => {
       const card = li.firstElementChild, b = li.getBoundingClientRect();
-      const t = Math.max(-1.2, Math.min(1.2, (b.top + b.height / 2 - mid) / innerHeight)); // <0 above centre, >0 below
-      const a = Math.abs(t), side = narrow ? 0 : (i % 2 ? 1 : -1);
+      const t = swingT(b); // <0 leaving above, >0 coming in below
+      const a = Math.abs(t), side = i % 2 ? 1 : -1;
       if (a < bestD) { bestD = a; best = li; }
       if (calm) return;
       card.style.transform = narrow
-        ? "rotateX(" + t * -28 + "deg) translateZ(" + a * -120 + "px) scale(" + (1 - a * .12) + ")"
+        ? "translateX(" + side * a * 40 + "px) rotateY(" + side * -t * 30 + "deg) rotateX(" + t * -8 + "deg) translateZ(" + a * -140 + "px)"
         : "translateX(" + side * a * 90 + "px) rotateY(" + side * -t * 38 + "deg) rotateX(" + t * -10 + "deg) translateZ(" + a * -260 + "px)";
       card.style.opacity = Math.max(.15, 1 - a * .9);
     });
     jobs.forEach((li) => li.classList.toggle("now", li === best && bestD < .45));
   };
-  addEventListener("scroll", () => { if (!jobRaf) jobRaf = requestAnimationFrame(jobScene); }, { passive: true });
-  addEventListener("resize", jobScene); jobScene();
+  onScroll(jobScene); addEventListener("resize", jobScene);
 
   // Card spotlight follows the pointer.
   document.querySelectorAll(".project").forEach((card) => card.addEventListener("pointermove", (e) => {
