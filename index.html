@@ -89,11 +89,16 @@
   @media (max-width: 900px) { .project { grid-template-columns: 1fr; gap: 24px; padding: 16px 16px 24px; } }
 
   /* About */
-  .about { display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; }
+  .about { display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; align-items: start; }
   .photo { display: block; width: 180px; height: 180px; border-radius: 50%; object-fit: cover; margin-bottom: 28px; border: 4px solid var(--cyan); box-shadow: var(--glow), 0 0 60px rgba(19, 187, 255, .25); background: var(--bg-2); }
   .about .intro p { margin: 0 0 16px; color: var(--soft); max-width: 50ch; }
   .about .intro p:first-of-type { font-size: 22px; line-height: 1.4; color: var(--text); font-weight: 500; }
   .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  /* Skill cards drop in one after another (animation, not transition, so the 3D tilt stays snappy afterwards) */
+  .js .skills[data-reveal] { opacity: 1; transform: none; }
+  .js .skills:not(.in) > div { opacity: 0; }
+  .js .skills.in > div { animation: drop-in .8s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i) * .18s); }
+  @keyframes drop-in { from { opacity: 0; transform: translateY(-50px) rotateX(25deg) scale(.95); } }
   .skills div { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 22px; transition: border-color .3s, transform .3s, box-shadow .3s; }
   .skills div:hover { border-color: var(--cyan); box-shadow: var(--glow); transform: translateY(-4px); }
   .skills h3 { margin: 0 0 8px; font-size: 18px; color: var(--cyan); }
@@ -427,19 +432,19 @@
         <p>Now I combine both: I build AI automations that connect the tools a business already uses, and I test them until they hold up with real, messy input.</p>
       </div>
       <div class="skills" data-reveal>
-        <div>
+        <div style="--i:0">
           <h3>AI automation</h3>
           <ul><li>n8n workflows and webhooks</li><li>Gemini and Groq models, with fallback</li><li>RAG chatbots and vector search</li><li>Document and receipt extraction</li></ul>
         </div>
-        <div>
+        <div style="--i:1">
           <h3>AI data annotation</h3>
           <ul><li>Labeling data for AI training</li><li>Following detailed guidelines</li><li>Quality review and consistency</li><li>Careful, accurate work</li></ul>
         </div>
-        <div>
+        <div style="--i:2">
           <h3>Web and data</h3>
           <ul><li>Next.js and React</li><li>SQL, MySQL and TiDB Cloud</li><li>Notion API and Discord webhooks</li><li>Dashboards with login</li></ul>
         </div>
-        <div>
+        <div style="--i:3">
           <h3>IT foundations (BSIT)</h3>
           <ul><li>Hardware setup and troubleshooting</li><li>Software installation and support</li><li>Windows, networking basics</li><li>Docker and Git</li></ul>
         </div>
@@ -587,7 +592,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const d = i - te; // 0 = at the front, >0 = still coming, <0 = already passed
       const s = i % 2 ? -1 : 1; // alternate sides: odd projects from the right, even from the left; each leaves the way it came
       if (d >= 0) {
-        c.style.transform = "translate3d(" + s * d * 55 + "vw," + d * -8 + "vh," + d * -3200 + "px) rotateY(" + s * Math.min(d, 1) * -24 + "deg)";
+        c.style.transform = "translate3d(" + s * d * 70 + "vw," + d * -10 + "vh," + d * -5200 + "px) rotateY(" + s * Math.min(d, 1) * -24 + "deg)";
         c.style.opacity = Math.max(0, Math.min(1, 2.2 - d));
         c.style.zIndex = 100 - Math.round(d * 10);
       } else {
